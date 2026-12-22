@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>國小老師 Docs × Gemini 美感文件 Prompt 產生器</title>
+  <style>
+    /* 基礎變數與溫潤紙感配色 */
+    :root {
+      --bg-paper: #FAF9F6;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F2EFE9;
+      --border-soft: #E4DFD5;
+      --border-hover: #CFC8BA;
+      --text-main: #2D3436;
+      --text-muted: #5F6668;
+      --text-light: #878E90;
+      --sage: #4A7C59;
+      --sage-hover: #3B6648;
+      --sage-soft: #ECF3EE;
+      --amber: #D9822B;
+      --amber-hover: #B86B1E;
+      --amber-soft: #FDF3E7;
+      --amber-border: rgba(217, 130, 43, 0.35);
+      --danger: #B94A48;
+      --danger-soft: #FDF2F2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --shadow-sm: 0 2px 10px rgba(45, 52, 54, 0.04);
+      --shadow-md: 0 8px 24px rgba(45, 52, 54, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 48px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    /* 頂部 Header */
+    .header {
+      text-align: center;
+      margin-bottom: 24px;
+      padding: 4px 8px;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background-color: var(--sage-soft);
+      color: var(--sage);
+      border: 1px solid rgba(74, 124, 89, 0.25);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 14px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+    }
+
+    .header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+    }
+
+    .header p {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    /* 響應式雙欄主版面（手機單欄、桌面 1:1） */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 900px) {
+      .container {
+        padding: 36px 24px;
+      }
+      .header h1 {
+        font-size: 28px;
+      }
+      .main-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+      }
+      .right-sticky {
+        position: sticky;
+        top: 20px;
+      }
+    }
+
+    /* 卡片樣式 */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      padding: 22px;
+    }
+
+    .section-block {
+      margin-bottom: 22px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--bg-subtle);
+    }
+
+    .section-block:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+
+    .section-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background-color: var(--sage-soft);
+      color: var(--sage);
+      font-size: 12.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* 表單欄位 */
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 560px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .label-hint {
+      font-weight: 400;
+      color: var(--text-light);
+      font-size: 12px;
+      margin-left: 4px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text-main);
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235F6668' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 15px;
+      padding-right: 34px;
+    }
+
+    input[type="text"]:hover,
+    select:hover,
+    textarea:hover {
+      border-color: var(--border-hover);
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      background-color: var(--bg-card);
+      border-color: var(--sage);
+      box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.14);
+    }
+
+    textarea {
+      min-height: 126px;
+      resize: vertical;
+      line-height: 1.65;
+    }
+
+    /* 勾選附加元件 */
+    .checkbox-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--text-main);
+      user-select: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .checkbox-item:hover {
+      border-color: var(--sage);
+      background-color: var(--sage-soft);
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--sage);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-primary {
+      flex: 1 1 200px;
+      background-color: var(--sage);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(74, 124, 89, 0.24);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--sage-hover);
+    }
+
+    .btn-primary.copied {
+      background-color: #2E7D32;
+      box-shadow: 0 3px 10px rgba(46, 125, 50, 0.28);
+    }
+
+    .btn-amber {
+      flex: 0 1 auto;
+      background-color: var(--amber-soft);
+      color: var(--amber-hover);
+      border-color: var(--amber-border);
+    }
+
+    .btn-amber:hover {
+      background-color: var(--amber);
+      color: #FFFFFF;
+    }
+
+    .btn-reset {
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background-color: var(--bg-paper);
+      color: var(--text-muted);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-reset:hover {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(185, 74, 72, 0.35);
+    }
+
+    /* 右欄：預估效果小卡 */
+    .summary-card {
+      background-color: var(--sage-soft);
+      border: 1px solid rgba(74, 124, 89, 0.22);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .summary-card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--sage);
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .summary-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      background-color: var(--bg-card);
+      border: 1px solid rgba(74, 124, 89, 0.2);
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    /* 右欄：Prompt 預覽框 */
+    .preview-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+
+    .preview-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .autosave-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sage);
+      background-color: var(--sage-soft);
+      padding: 2px 10px;
+      border-radius: var(--radius-pill);
+    }
+
+    .prompt-preview {
+      width: 100%;
+      background-color: var(--bg-paper);
+      border: 1px dashed #CBC3B4;
+      border-radius: var(--radius-md);
+      padding: 15px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans TC", "Microsoft JhengHei", monospace;
+      font-size: 13px;
+      line-height: 1.72;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 310px;
+      max-height: 440px;
+      overflow-y: auto;
+      margin-bottom: 14px;
+    }
+
+    /* 右欄：操作按鈕列 */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    /* 右欄：3 步驟拿到完整 Docs 暖琥珀提示卡 */
+    .steps-card {
+      background-color: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      border-left: 4px solid var(--amber);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .steps-card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--amber-hover);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .steps-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-main);
+    }
+
+    .steps-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.55;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--amber);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .footer-note {
+      margin-top: 26px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-light);
+    }
+
+    /* Toast 提示 */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background-color: var(--text-main);
+      color: #FFFFFF;
+      padding: 11px 22px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 9999;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- 頂部 Header -->
+    <header class="header">
+      <div class="header-badge">Google Docs × Gemini</div>
+      <h1>國小老師 Docs × Gemini 美感文件 Prompt 產生器</h1>
+      <p>選好選項、一鍵複製到 Gemini，直接生成可匯出 Google Docs 的整齊美感文件</p>
+    </header>
+
+    <!-- 桌面雙欄（1:1）、手機單欄 -->
+    <main class="main-grid">
+      <!-- 左欄：表單設定區 -->
+      <section class="card" aria-label="表單設定區">
+        <!-- 1. 下拉選單 -->
+        <div class="section-block">
+          <div class="section-title-row">
+            <h2 class="section-title">
+              <span class="section-num">1</span>
+              文件與排版選項
+            </h2>
+            <button type="button" class="btn-reset" id="btnReset">清空重填</button>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="field-label" for="docType">文件類型</label>
+              <select id="docType">
+                <option value="活動通知單">活動通知單</option>
+                <option value="班親會手冊">班親會手冊</option>
+                <option value="校外教學行前單">校外教學行前單</option>
+                <option value="學習單／閱讀單">學習單／閱讀單</option>
+                <option value="班級公約">班級公約</option>
+                <option value="評語／回饋單">評語／回饋單</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="docTone">對象與語氣</label>
+              <select id="docTone">
+                <option value="親切家長">親切家長</option>
+                <option value="鼓勵學生">鼓勵學生</option>
+                <option value="專業行政">專業行政</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="fontStyle">字型風格建議</label>
+              <select id="fontStyle">
+                <option value="微軟正黑體／Noto Sans TC 現代簡潔">微軟正黑體／Noto Sans TC 現代簡潔</option>
+                <option value="標楷體 國小標準">標楷體 國小標準</option>
+                <option value="圓體 溫馨童趣">圓體 溫馨童趣</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="fontSize">內文字級建議</label>
+              <select id="fontSize">
+                <option value="10pt 精簡">10pt 精簡</option>
+                <option value="12pt 標準易讀" selected>12pt 標準易讀</option>
+                <option value="14pt 低年級大字">14pt 低年級大字</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="headingStyle">標題層級</label>
+              <select id="headingStyle">
+                <option value="清楚 H1/H2/H3">清楚 H1/H2/H3</option>
+                <option value="簡約單層">簡約單層</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="field-label" for="layoutStyle">版面美感風格</label>
+              <select id="layoutStyle">
+                <option value="清爽條列風">清爽條列風</option>
+                <option value="表格對齊風">表格對齊風</option>
+                <option value="重點方塊卡片風">重點方塊卡片風</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="pageSetup">頁面配置</label>
+            <select id="pageSetup">
+              <option value="單頁 A4 緊湊">單頁 A4 緊湊</option>
+              <option value="雙欄好閱讀">雙欄好閱讀</option>
+              <option value="寬鬆留白">寬鬆留白</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 2. 勾選附加元件（5 項） -->
+        <div class="section-block">
+          <div class="section-title-row">
+            <h2 class="section-title">
+              <span class="section-num">2</span>
+              勾選附加元件
+            </h2>
+          </div>
+
+          <div class="checkbox-list">
+            <label class="checkbox-item">
+              <input type="checkbox" id="optSlip" checked>
+              <span>附上「家長簽名回條」表格</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="optChecklist" checked>
+              <span>附上「重要日期／物品核對清單（□）」</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="optBackup">
+              <span>附上「雨天備案與防呆提醒」</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="optQr">
+              <span>保留「QR 碼／表單連結占位區」</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="optSimple">
+              <span>語句盡量精簡、適合低年級家長快讀</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- 3. 自由輸入區 -->
+        <div class="section-block">
+          <div class="section-title-row">
+            <h2 class="section-title">
+              <span class="section-num">3</span>
+              自由輸入區
+            </h2>
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="docTitle">
+              文件標題
+              <span class="label-hint">（選填）</span>
+            </label>
+            <input type="text" id="docTitle" placeholder="例如：三年級春季校外教學行前通知">
+          </div>
+
+          <div class="form-group">
+            <label class="field-label" for="docContent">
+              重點內容／素材
+              <span class="label-hint">（貼上日期、地點、費用、注意事項等）</span>
+            </label>
+            <textarea id="docContent" placeholder="請貼上您手邊的零散重點，例如：
+- 日期：4/18（五）08:00 教室集合，15:40 返校
+- 地點：埔心牧場
+- 費用：350 元（含車資與門票）
+- 攜帶物品：水壺、輕便雨衣、健保卡、班服
+- 回條截止：4/10（四）前交回"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右欄：即時 Prompt 與 Docs 匯出指引區 -->
+      <section class="card right-sticky" aria-label="即時 Prompt 與 Docs 匯出指引區">
+        <!-- 1. 預估效果小卡 -->
+        <div class="summary-card">
+          <div class="summary-card-title">預估效果小卡</div>
+          <div class="tag-list" id="summaryTags"></div>
+        </div>
+
+        <!-- 2. 即時組合的 Prompt 預覽框 -->
+        <div class="preview-header">
+          <span class="preview-label">即時組合的 Gemini Prompt</span>
+          <span class="autosave-badge" id="saveStatus">已自動暫存</span>
+        </div>
+        <pre class="prompt-preview" id="promptPreview"></pre>
+
+        <!-- 3. 操作按鈕列 -->
+        <div class="action-bar">
+          <button type="button" class="btn btn-primary" id="btnCopyPrompt">
+            📋 一鍵複製 Prompt
+          </button>
+          <a href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer" class="btn btn-amber">
+            🚀 開啟 Gemini
+          </a>
+        </div>
+
+        <!-- 4. 醒目的暖琥珀色 3 步驟提示卡 -->
+        <div class="steps-card">
+          <div class="steps-card-title">貼到 Gemini 後，3 步驟拿到完整 Docs</div>
+          <ol class="steps-list">
+            <li>
+              <span class="step-badge">1</span>
+              <span>打開 Gemini，點輸入框下方「＋」選擇 <strong>Canvas</strong>（或直接貼上對話）。</span>
+            </li>
+            <li>
+              <span class="step-badge">2</span>
+              <span>貼上剛剛複製的 Prompt 送出，等待完整文件生成。</span>
+            </li>
+            <li>
+              <span class="step-badge">3</span>
+              <span>點右上角「<strong>分享及匯出 → 匯出至文件</strong>」，一秒變成 Google Docs！再微調字型與字級就能印發。</span>
+            </li>
+          </ol>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-note">
+      提醒：貼入 AI 工具前，請先移除學生真實姓名、身分證字號、聯絡電話等個人資料。
+    </footer>
+  </div>
+
+  <!-- 輕量回饋提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'docs_gemini_prompt_builder_v2';
+
+      var fields = {
+        docType: document.getElementById('docType'),
+        docTone: document.getElementById('docTone'),
+        fontStyle: document.getElementById('fontStyle'),
+        fontSize: document.getElementById('fontSize'),
+        headingStyle: document.getElementById('headingStyle'),
+        layoutStyle: document.getElementById('layoutStyle'),
+        pageSetup: document.getElementById('pageSetup'),
+        optSlip: document.getElementById('optSlip'),
+        optChecklist: document.getElementById('optChecklist'),
+        optBackup: document.getElementById('optBackup'),
+        optQr: document.getElementById('optQr'),
+        optSimple: document.getElementById('optSimple'),
+        docTitle: document.getElementById('docTitle'),
+        docContent: document.getElementById('docContent')
+      };
+
+      var summaryTags = document.getElementById('summaryTags');
+      var promptPreview = document.getElementById('promptPreview');
+      var saveStatus = document.getElementById('saveStatus');
+      var btnCopyPrompt = document.getElementById('btnCopyPrompt');
+      var btnReset = document.getElementById('btnReset');
+      var toastEl = document.getElementById('toast');
+      var toastTimer = null;
+      var copyBtnTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2400);
+      }
+
+      // 相容 iFrame 預覽環境的一鍵複製函式
+      function copyText(text) {
+        var temp = document.createElement('textarea');
+        temp.value = text;
+        temp.setAttribute('readonly', 'readonly');
+        temp.style.position = 'fixed';
+        temp.style.top = '-9999px';
+        temp.style.left = '-9999px';
+        document.body.appendChild(temp);
+        temp.select();
+        try {
+          var ok = document.execCommand('copy');
+          if (ok) {
+            btnCopyPrompt.classList.add('copied');
+            btnCopyPrompt.textContent = '已複製！直接去 Gemini 貼上吧 ✓';
+            showToast('已複製！直接去 Gemini 貼上吧 ✓');
+            clearTimeout(copyBtnTimer);
+            copyBtnTimer = setTimeout(function () {
+              btnCopyPrompt.classList.remove('copied');
+              btnCopyPrompt.textContent = '📋 一鍵複製 Prompt';
+            }, 2500);
+          } else {
+            showToast('複製失敗，請手動選取預覽框內容複製');
+          }
+        } catch (err) {
+          showToast('複製失敗，請手動選取預覽框內容複製');
+        }
+        document.body.removeChild(temp);
+      }
+
+      // 取得精簡字型名稱（用於預估效果小卡與文末提醒）
+      function getShortFont(val) {
+        if (val.indexOf('標楷體') !== -1) return '標楷體';
+        if (val.indexOf('圓體') !== -1) return '圓體';
+        return '微軟正黑體／Noto Sans TC';
+      }
+
+      function getShortSize(val) {
+        return val.split(' ')[0];
+      }
+
+      // 即時組裝 Prompt
+      function buildPrompt() {
+        var docType = fields.docType.value;
+        var docTone = fields.docTone.value;
+        var fontStyle = fields.fontStyle.value;
+        var fontSize = fields.fontSize.value;
+        var headingStyle = fields.headingStyle.value;
+        var layoutStyle = fields.layoutStyle.value;
+        var pageSetup = fields.pageSetup.value;
+
+        var titleText = fields.docTitle.value.trim() || '（請依內容擬定清楚合適的標題）';
+        var contentText = fields.docContent.value.trim() || '（請先提供一份符合此文件類型的實用範本草稿，並留好填寫占位符）';
+
+        var extras = [];
+        if (fields.optSlip.checked) extras.push('附上「家長簽名回條」表格（含班級座號、學生姓名、同意與否勾選、特殊需求備註、家長簽章與日期）');
+        if (fields.optChecklist.checked) extras.push('附上「重要日期／物品核對清單（□）」方便家長與學生逐項勾選');
+        if (fields.optBackup.checked) extras.push('附上「雨天備案與防呆提醒」欄位');
+        if (fields.optQr.checked) extras.push('保留「QR 碼／表單連結占位區」（標示清楚位置與說明文字）');
+        if (fields.optSimple.checked) extras.push('語句盡量精簡白話，重點用粗體標示，適合低年級家長快速閱讀');
+
+        var shortFont = getShortFont(fontStyle);
+        var shortSize = getShortSize(fontSize);
+
+        var lines = [
+          '請直接以「完整文件 / Canvas 文件模式」生成一份可直接匯出為 Google Docs 的成品，不要在前後加多餘的開場白或寒暄，直接給我整齊且兼具美感的文件內容。',
+          '',
+          '【文件設定條件】',
+          '- 文件類型：' + docType,
+          '- 對象與語氣：' + docTone,
+          '- 字型風格建議：' + fontStyle,
+          '- 內文字級建議：' + fontSize,
+          '- 標題層級：' + headingStyle,
+          '- 版面美感風格：' + layoutStyle,
+          '- 頁面配置：' + pageSetup,
+          '- 文件標題：' + titleText
+        ];
+
+        if (extras.length > 0) {
+          lines.push('');
+          lines.push('【附加元件需求】');
+          extras.forEach(function (item) {
+            lines.push('- ' + item);
+          });
+        }
+
+        lines.push('');
+        lines.push('【重點內容／素材】');
+        lines.push(contentText);
+
+        lines.push('');
+        lines.push('【排版與格式要求】');
+        lines.push('- 請使用標準標題層級（H1/H2/H3）、Markdown 表格（尤其是回條與核對清單）、粗體與適當留白，確保版面整齊、資訊一目了然且兼具美感。');
+        lines.push('- 在文件最末附上一行極簡提示，提醒老師匯出到 Google Docs 後可再全選套用指定的字型與字級（' + shortFont + ' ' + shortSize + '）。');
+        lines.push('');
+        lines.push('轉成docs給我');
+
+        return lines.join('\n');
+      }
+
+      // 更新「預估效果小卡」標籤
+      function updateSummary() {
+        summaryTags.innerHTML = '';
+        var tags = [
+          fields.docType.value,
+          getShortFont(fields.fontStyle.value),
+          getShortSize(fields.fontSize.value),
+          fields.layoutStyle.value,
+          fields.pageSetup.value
+        ];
+        tags.forEach(function (t) {
+          var span = document.createElement('span');
+          span.className = 'summary-tag';
+          span.textContent = t;
+          summaryTags.appendChild(span);
+        });
+      }
+
+      // 保存至 localStorage
+      function saveState() {
+        var data = {
+          docType: fields.docType.value,
+          docTone: fields.docTone.value,
+          fontStyle: fields.fontStyle.value,
+          fontSize: fields.fontSize.value,
+          headingStyle: fields.headingStyle.value,
+          layoutStyle: fields.layoutStyle.value,
+          pageSetup: fields.pageSetup.value,
+          optSlip: fields.optSlip.checked,
+          optChecklist: fields.optChecklist.checked,
+          optBackup: fields.optBackup.checked,
+          optQr: fields.optQr.checked,
+          optSimple: fields.optSimple.checked,
+          docTitle: fields.docTitle.value,
+          docContent: fields.docContent.value
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+          saveStatus.textContent = '已自動暫存';
+        } catch (err) {
+          saveStatus.textContent = '未啟用瀏覽器暫存';
+        }
+      }
+
+      // 從 localStorage 讀取還原
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var data = JSON.parse(raw);
+          if (!data || typeof data !== 'object') return;
+
+          if (data.docType) fields.docType.value = data.docType;
+          if (data.docTone) fields.docTone.value = data.docTone;
+          if (data.fontStyle) fields.fontStyle.value = data.fontStyle;
+          if (data.fontSize) fields.fontSize.value = data.fontSize;
+          if (data.headingStyle) fields.headingStyle.value = data.headingStyle;
+          if (data.layoutStyle) fields.layoutStyle.value = data.layoutStyle;
+          if (data.pageSetup) fields.pageSetup.value = data.pageSetup;
+          if (typeof data.optSlip === 'boolean') fields.optSlip.checked = data.optSlip;
+          if (typeof data.optChecklist === 'boolean') fields.optChecklist.checked = data.optChecklist;
+          if (typeof data.optBackup === 'boolean') fields.optBackup.checked = data.optBackup;
+          if (typeof data.optQr === 'boolean') fields.optQr.checked = data.optQr;
+          if (typeof data.optSimple === 'boolean') fields.optSimple.checked = data.optSimple;
+          if (typeof data.docTitle === 'string') fields.docTitle.value = data.docTitle;
+          if (typeof data.docContent === 'string') fields.docContent.value = data.docContent;
+        } catch (err) {
+          // 忽略讀取錯誤，維持預設值
+        }
+      }
+
+      function refresh() {
+        updateSummary();
+        promptPreview.textContent = buildPrompt();
+        saveState();
+      }
+
+      // 綁定監聽
+      Object.keys(fields).forEach(function (key) {
+        fields[key].addEventListener('input', refresh);
+        fields[key].addEventListener('change', refresh);
+      });
+
+      btnCopyPrompt.addEventListener('click', function () {
+        copyText(promptPreview.textContent);
+      });
+
+      btnReset.addEventListener('click', function () {
+        fields.docType.selectedIndex = 0;
+        fields.docTone.selectedIndex = 0;
+        fields.fontStyle.selectedIndex = 0;
+        fields.fontSize.value = '12pt 標準易讀';
+        fields.headingStyle.selectedIndex = 0;
+        fields.layoutStyle.selectedIndex = 0;
+        fields.pageSetup.selectedIndex = 0;
+        fields.optSlip.checked = true;
+        fields.optChecklist.checked = true;
+        fields.optBackup.checked = false;
+        fields.optQr.checked = false;
+        fields.optSimple.checked = false;
+        fields.docTitle.value = '';
+        fields.docContent.value = '';
+        refresh();
+        showToast('已清空並恢復預設選項');
+      });
+
+      loadState();
+      refresh();
+    })();
+  </script>
+</body>
+</html>
