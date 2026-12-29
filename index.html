@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>國小老師 Docs × Gemini 美感文件 Prompt 產生器</title>
+  <title>老師的文件工作室</title>
   <style>
     /* 基礎變數與溫潤紙感配色 */
     :root {
@@ -515,22 +515,57 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
-  </style>
+  [hidden]{display:none!important}nav,.choices{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 18px}nav{justify-content:center}nav button,.choices button{font:inherit;font-weight:bold;padding:8px 14px;border-radius:10px;border:1px solid #a6bead;background:white;color:#326044;cursor:pointer}
+nav button{font-size:18px;padding:10px 22px}button[aria-pressed=true],.choices button:hover{background:#305f48;color:white}
+h2{font-size:20px;color:#274c3b}.card{min-width:0}.card p,details{margin:10px 0 16px;color:#505d56}#lab label{display:block;margin:14px 0 6px;font-weight:600}#lab input,#lab textarea{margin-top:5px;font:inherit;font-weight:400}#lab textarea{min-height:82px;height:82px}.test{margin-top:20px}.test h2:not(:first-child){margin-top:24px}#lab pre{height:auto;max-height:none;white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:16px;font-size:16px}summary{cursor:pointer;color:#326044;font-weight:bold}#lab input[type=checkbox]{width:18px;height:18px;accent-color:#326044} .btn-amber{background:#a55314!important}.main-grid{align-items:start}nav button:hover{border-color:#274c3b}
+</style>
 </head>
 <body>
   <div class="container">
     <!-- 頂部 Header -->
     <header class="header">
       <div class="header-badge">Google Docs × Gemini</div>
-      <h1>國小老師 Docs × Gemini 美感文件 Prompt 產生器</h1>
-      <p>選好選項、一鍵複製到 Gemini，直接生成可匯出 Google Docs 的整齊美感文件</p>
-    </header>
+      <h1>老師的文件工作室</h1>
+      <p>先試做一份文件，再請 AI 把你常做的工作變成專屬網頁。</p>
+    </header><nav><button id="docs" aria-pressed="true">① 製作文件</button><button id="build" aria-pressed="false">② 做自己的網站</button></nav>
+<section id="lab" hidden>
+<div class="main-grid">
+<div class="card">
+<h2>把一件常做的事，變成小網站</h2>
+<p>先選最接近的例子，再把四格改成自己的工作。只用虛構資料。</p>
+<div class="choices" id="roles"></div>
+<details><summary>還不知道要做什麼？請 AI 訪問我</summary>
+<pre id="talk" class="prompt-preview">我在國小工作，想把每週重複做的一件事變成小網站。請一次問我一題，等我回答再問下一題。先問我最近一直重做哪份文件，再問給誰看、每次改哪些資料、哪些格式一定要保留。問完後整理成四格給我確認，先不要寫程式。</pre><button data-copy="talk" class="btn btn-primary">複製訪談指令</button></details>
+<label>我是誰？要給誰用？<input id="who" type="text"></label>
+<label>每次想做出什麼？<input id="what" type="text"></label>
+<label>每次會變的資料有哪些？<textarea id="inputs"></textarea></label>
+<label>有哪些固定規則？<textarea id="rules"></textarea></label>
+</div>
+<div class="card">
+<h2>第一輪　請 AI 做出來</h2>
+<p>複製下方指令，貼到 Gemini 的新對話。若有程式預覽，可以直接試按。</p>
+<pre id="ask" class="prompt-preview"></pre>
+<div class="action-bar"><button data-copy="ask" class="btn btn-primary">複製建站指令</button><a class="btn btn-amber" target="_blank" rel="noopener" href="https://gemini.google.com/">開啟 Gemini ↗</a></div>
+<details><summary>只看到一大串程式碼？</summary>有下載鍵就存成 index.html。也可以複製從 &lt;!DOCTYPE html&gt; 到 &lt;/html&gt; 的全部內容，不含三個反引號。用 Windows 記事本貼上，另存新檔選「所有檔案」、UTF-8，檔名 index.html。連按兩下用瀏覽器開啟。這是自己電腦上的網頁，尚未公開。</details>
+</div></div>
+<div class="card test">
+<h2>第二輪　換一筆資料，看看網站有沒有跟著變</h2>
+<p id="trial"></p>
+<label><input type="checkbox"> 改一個數字，預覽和複製出的文字都有變。</label>
+<label><input type="checkbox"> 故意漏填一格，網站會提醒，沒有自己編答案。</label>
+<label><input type="checkbox"> 列印預覽只剩成品，清空後能做第二份。</label>
+<h2>第三輪　一次只改一件事</h2>
+<p>在同一個 AI 對話貼上這段，改掉括號裡的例子。</p>
+<pre id="fix" class="prompt-preview">請保留上版其他功能和排版。我做了【更改日期】，結果【預覽還是舊日期】，希望【輸入後立刻更新】。只修這一點，給我完整新版 HTML，再教我怎麼測試。</pre>
+<button class="btn btn-primary" data-copy="fix">複製修改指令</button>
+<details><summary>提早完成？和隔壁老師交換試用</summary>先不要解說，請對方自己做一份。記下他停住的第一個地方，請 AI 改成更清楚的說法。把成功的版本另存為 v1.html，再試下一版。</details>
+</div></section>
 
     <!-- 桌面雙欄（1:1）、手機單欄 -->
     <main class="main-grid">
       <!-- 左欄：表單設定區 -->
       <section class="card" aria-label="表單設定區">
-        <!-- 1. 下拉選單 -->
+        <h2>載入一份範例</h2><div class="choices" id="samples"></div><p>換文件類型會重設語氣、版面風格與附加元件。請用假資料，關閉後不保留草稿。</p>
         <div class="section-block">
           <div class="section-title-row">
             <h2 class="section-title">
@@ -549,7 +584,7 @@
                 <option value="校外教學行前單">校外教學行前單</option>
                 <option value="學習單／閱讀單">學習單／閱讀單</option>
                 <option value="班級公約">班級公約</option>
-                <option value="評語／回饋單">評語／回饋單</option>
+                <option value="評語／回饋單">評語／回饋單</option><option>材料準備單</option><option>校內研習通知</option><option>借書登記表</option>
               </select>
             </div>
 
@@ -677,14 +712,14 @@
       <section class="card right-sticky" aria-label="即時 Prompt 與 Docs 匯出指引區">
         <!-- 1. 預估效果小卡 -->
         <div class="summary-card">
-          <div class="summary-card-title">預估效果小卡</div>
+          <div class="summary-card-title">本次設定</div>
           <div class="tag-list" id="summaryTags"></div>
         </div>
 
         <!-- 2. 即時組合的 Prompt 預覽框 -->
         <div class="preview-header">
           <span class="preview-label">即時組合的 Gemini Prompt</span>
-          <span class="autosave-badge" id="saveStatus">已自動暫存</span>
+          <span class="autosave-badge" id="saveStatus">不自動儲存</span>
         </div>
         <pre class="prompt-preview" id="promptPreview"></pre>
 
@@ -704,15 +739,15 @@
           <ol class="steps-list">
             <li>
               <span class="step-badge">1</span>
-              <span>打開 Gemini，點輸入框下方「＋」選擇 <strong>Canvas</strong>（或直接貼上對話）。</span>
+              <span>在 Gemini 新對話貼上指令，送出後檢查【待補】、日期和金額。</span>
             </li>
             <li>
               <span class="step-badge">2</span>
-              <span>貼上剛剛複製的 Prompt 送出，等待完整文件生成。</span>
+              <span>若有匯出至文件的選項可直接使用，也可複製正文貼到 Google 文件。</span>
             </li>
             <li>
               <span class="step-badge">3</span>
-              <span>點右上角「<strong>分享及匯出 → 匯出至文件</strong>」，一秒變成 Google Docs！再微調字型與字級就能印發。</span>
+              <span>列印前確認字級、分頁和回條位置，補齊資料再發出。</span>
             </li>
           </ol>
         </div>
@@ -767,35 +802,10 @@
       }
 
       // 相容 iFrame 預覽環境的一鍵複製函式
-      function copyText(text) {
-        var temp = document.createElement('textarea');
-        temp.value = text;
-        temp.setAttribute('readonly', 'readonly');
-        temp.style.position = 'fixed';
-        temp.style.top = '-9999px';
-        temp.style.left = '-9999px';
-        document.body.appendChild(temp);
-        temp.select();
-        try {
-          var ok = document.execCommand('copy');
-          if (ok) {
-            btnCopyPrompt.classList.add('copied');
-            btnCopyPrompt.textContent = '已複製！直接去 Gemini 貼上吧 ✓';
-            showToast('已複製！直接去 Gemini 貼上吧 ✓');
-            clearTimeout(copyBtnTimer);
-            copyBtnTimer = setTimeout(function () {
-              btnCopyPrompt.classList.remove('copied');
-              btnCopyPrompt.textContent = '📋 一鍵複製 Prompt';
-            }, 2500);
-          } else {
-            showToast('複製失敗，請手動選取預覽框內容複製');
-          }
-        } catch (err) {
-          showToast('複製失敗，請手動選取預覽框內容複製');
-        }
-        document.body.removeChild(temp);
+      async function copyText(text) {
+        try {await navigator.clipboard.writeText(text);showToast('已複製，請貼到 AI 對話中');}
+        catch(e){let p=Array.from(document.querySelectorAll('pre')).find(x=>x.textContent===text);window.getSelection().selectAllChildren(p);showToast('已選取，請按 Ctrl+C 或長按複製');}
       }
-
       // 取得精簡字型名稱（用於預估效果小卡與文末提醒）
       function getShortFont(val) {
         if (val.indexOf('標楷體') !== -1) return '標楷體';
@@ -822,7 +832,7 @@
 
         var extras = [];
         if (fields.optSlip.checked) extras.push('附上「家長簽名回條」表格（含班級座號、學生姓名、同意與否勾選、特殊需求備註、家長簽章與日期）');
-        if (fields.optChecklist.checked) extras.push('附上「重要日期／物品核對清單（□）」方便家長與學生逐項勾選');
+        if (fields.optChecklist.checked) extras.push('附上「重要日期／物品核對清單（□）」方便讀者逐項勾選');
         if (fields.optBackup.checked) extras.push('附上「雨天備案與防呆提醒」欄位');
         if (fields.optQr.checked) extras.push('保留「QR 碼／表單連結占位區」（標示清楚位置與說明文字）');
         if (fields.optSimple.checked) extras.push('語句盡量精簡白話，重點用粗體標示，適合低年級家長快速閱讀');
@@ -831,7 +841,7 @@
         var shortSize = getShortSize(fontSize);
 
         var lines = [
-          '請直接以「完整文件 / Canvas 文件模式」生成一份可直接匯出為 Google Docs 的成品，不要在前後加多餘的開場白或寒暄，直接給我整齊且兼具美感的文件內容。',
+          '請用臺灣繁體中文直接輸出可貼到 Google 文件的正文。缺少必要資訊標為【待補】，不可自行補日期、星期、費用、人名或網址。只加入指定的附加元件，不要加給老師的說明。',
           '',
           '【文件設定條件】',
           '- 文件類型：' + docType,
@@ -858,11 +868,7 @@
 
         lines.push('');
         lines.push('【排版與格式要求】');
-        lines.push('- 請使用標準標題層級（H1/H2/H3）、Markdown 表格（尤其是回條與核對清單）、粗體與適當留白，確保版面整齊、資訊一目了然且兼具美感。');
-        lines.push('- 在文件最末附上一行極簡提示，提醒老師匯出到 Google Docs 後可再全選套用指定的字型與字級（' + shortFont + ' ' + shortSize + '）。');
-        lines.push('');
-        lines.push('轉成docs給我');
-
+        lines.push('依上方標題層級與版面設定排版，重點加粗，保留適當留白。');
         return lines.join('\n');
       }
 
@@ -870,7 +876,7 @@
       function updateSummary() {
         summaryTags.innerHTML = '';
         var tags = [
-          fields.docType.value,
+          fields.docType.value, fields.docTone.value, fields.optSlip.checked?"含回條":"無回條",
           getShortFont(fields.fontStyle.value),
           getShortSize(fields.fontSize.value),
           fields.layoutStyle.value,
@@ -884,63 +890,58 @@
         });
       }
 
-      // 保存至 localStorage
-      function saveState() {
-        var data = {
-          docType: fields.docType.value,
-          docTone: fields.docTone.value,
-          fontStyle: fields.fontStyle.value,
-          fontSize: fields.fontSize.value,
-          headingStyle: fields.headingStyle.value,
-          layoutStyle: fields.layoutStyle.value,
-          pageSetup: fields.pageSetup.value,
-          optSlip: fields.optSlip.checked,
-          optChecklist: fields.optChecklist.checked,
-          optBackup: fields.optBackup.checked,
-          optQr: fields.optQr.checked,
-          optSimple: fields.optSimple.checked,
-          docTitle: fields.docTitle.value,
-          docContent: fields.docContent.value
-        };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-          saveStatus.textContent = '已自動暫存';
-        } catch (err) {
-          saveStatus.textContent = '未啟用瀏覽器暫存';
-        }
-      }
-
-      // 從 localStorage 讀取還原
-      function loadState() {
-        try {
-          var raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return;
-          var data = JSON.parse(raw);
-          if (!data || typeof data !== 'object') return;
-
-          if (data.docType) fields.docType.value = data.docType;
-          if (data.docTone) fields.docTone.value = data.docTone;
-          if (data.fontStyle) fields.fontStyle.value = data.fontStyle;
-          if (data.fontSize) fields.fontSize.value = data.fontSize;
-          if (data.headingStyle) fields.headingStyle.value = data.headingStyle;
-          if (data.layoutStyle) fields.layoutStyle.value = data.layoutStyle;
-          if (data.pageSetup) fields.pageSetup.value = data.pageSetup;
-          if (typeof data.optSlip === 'boolean') fields.optSlip.checked = data.optSlip;
-          if (typeof data.optChecklist === 'boolean') fields.optChecklist.checked = data.optChecklist;
-          if (typeof data.optBackup === 'boolean') fields.optBackup.checked = data.optBackup;
-          if (typeof data.optQr === 'boolean') fields.optQr.checked = data.optQr;
-          if (typeof data.optSimple === 'boolean') fields.optSimple.checked = data.optSimple;
-          if (typeof data.docTitle === 'string') fields.docTitle.value = data.docTitle;
-          if (typeof data.docContent === 'string') fields.docContent.value = data.docContent;
-        } catch (err) {
-          // 忽略讀取錯誤，維持預設值
-        }
-      }
-
+const cases=[
+['導師','國小導師，給家長看','校外教學通知單','活動日期、地點、集合時間、攜帶物品、交回期限','末尾有可剪下的同意／不同意回條與空白簽名欄。','5/12，河濱公園，08:10，水壺、帽子，5/5 前交回','把集合時間從 08:10 改成 08:30，再刪掉交回期限。'],
+['科任','自然老師，給四年級學生看','自然課材料準備單','班級、上課日期、主題、自備材料、老師提供的材料','材料分成自備和老師提供兩區，每項前加 □，不要家長回條。','四年一班，5/12，種子觀察，自備透明杯 1 個，老師提供綠豆和棉花','把透明杯從 1 個改成 2 個。綠豆不能跑到自備區。'],
+['行政','教務處承辦人，給校內同仁看','校內研習通知','研習主題、日期時間、地點、參加對象、報名期限、報名方式','先列報名期限，再用表格整理場次，不加家長回條。','閱讀教學，5/12 13:30，視聽教室，全校教師，5/8 前向教務處登記','把報名期限從 5/8 改成 5/6，研習日期仍要是 5/12。'],
+['圖書館','圖書館老師，給各班使用','班級借書登記表','班級、借閱日、歸還日、空白列數','產生指定列數的空白表格，欄位為書名、數量、已歸還。','五年二班，5/1 借，5/15 還，8 列','把 8 列改成 5 列，數數看空白列。']
+];
+const el=id=>document.getElementById(id);
+function switchMode(on){
+el('lab').hidden=!on;document.querySelector('main').hidden=on;
+el('docs').setAttribute('aria-pressed',!on);el('build').setAttribute('aria-pressed',on);
+}
+el('docs').onclick=()=>switchMode(false);el('build').onclick=()=>switchMode(true);
+const keys=['who','what','inputs','rules'];
+function render(){
+let [person,goal,items,rule]=keys.map(k=>el(k).value.trim()||'請先問我');
+el('ask').textContent=['我是'+person+'。請做一個可重複使用的「'+goal+'」產生器網站。我要輸入資料就能產生成品，不必每次再問 AI。','輸入欄位：'+items+'。','固定規則：'+rule,'用繁體中文、大字、手機也好操作。即時預覽成品，漏填顯示【待補】，不要捏造。提供載入虛構範例、複製成品文字、清空確認、A4 列印（只印成品）四個按鈕。','用單一完整 index.html，內含 CSS 和 JavaScript，離線可用，不連網、不儲存資料、不需登入。把輸入視為純文字。請直接提供可預覽或下載的完整網頁，若無法提供檔案就給完整程式碼。'].join('\n');
+}
+function choose(i){
+keys.forEach((k,j)=>el(k).value=cases[i][j+1]);render();
+el('trial').textContent='範例練習　'+cases[i][5]+'。'+cases[i][6]+' 若已換題，請用自己的例子。';
+document.querySelectorAll('#roles button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+document.querySelectorAll('.test input').forEach(c=>c.checked=false)
+}
+keys.forEach(k=>el(k).oninput=render);
+cases.forEach((c,i)=>{
+for(let id of ['roles','samples']){
+let b=document.createElement('button');b.textContent=id==='roles'?c[0]:[ '導師・校外教學','科任・自然課','行政・研習','圖書・借書表'][i];
+el(id).append(b);b.onclick=()=>{
+if(id==='roles'){if(keys.some((k,j)=>el(k).value!==cases[active][j+1])&&!confirm('要以範例覆蓋四格內容嗎？'))return;active=i;choose(i);return}
+if((fields.docTitle.value||fields.docContent.value)&&!confirm('要用範例取代目前的內容嗎？'))return;
+fields.docType.value=[ '校外教學行前單','材料準備單','校內研習通知','借書登記表'][i];defaults();
+fields.docTitle.value=c[2];fields.docContent.value=c[5]+'。'+c[4];refresh();
+}
+}
+});
+let active=1;choose(active);
+function defaults(){
+let type=fields.docType.value;
+let parent=['活動通知單','校外教學行前單','班親會手冊'].includes(type);
+fields.docTone.selectedIndex=parent?0:type==='校內研習通知'?2:1;
+fields.optSlip.checked=parent&&type!=='班親會手冊';
+fields.optChecklist.checked=parent||type==='材料準備單';
+fields.optBackup.checked=fields.optQr.checked=fields.optSimple.checked=false;
+fields.layoutStyle.selectedIndex=['校內研習通知','借書登記表'].includes(type)?1:0;
+refresh()
+}
+fields.docType.addEventListener('change',defaults);
+document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copyText(el(b.dataset.copy).textContent));
       function refresh() {
         updateSummary();
         promptPreview.textContent = buildPrompt();
-        saveState();
+        
       }
 
       // 綁定監聽
@@ -954,6 +955,7 @@
       });
 
       btnReset.addEventListener('click', function () {
+        if(!confirm('清空文件內容並恢復預設值？'))return;
         fields.docType.selectedIndex = 0;
         fields.docTone.selectedIndex = 0;
         fields.fontStyle.selectedIndex = 0;
@@ -972,9 +974,10 @@
         showToast('已清空並恢復預設選項');
       });
 
-      loadState();
+      
       refresh();
     })();
   </script>
 </body>
 </html>
+
